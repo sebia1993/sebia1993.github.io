@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>현상일 · 네트워크 운영 자동화 사례 6선</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:15px}body{margin:0;font:16px/1.67 "Pretendard","Noto Sans CJK KR","Malgun Gothic",sans-serif;color:#182e43;background:#f4f6f9;word-break:keep-all;overflow-wrap:anywhere}h1,h2,h3,p,figure{margin:0}a{color:#075571;text-decoration-thickness:1px;text-underline-offset:4px}main,header>div,footer{width:min(1190px,92%);margin:auto}header{background:#102a40;color:white}header>div{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:62px;padding:8px 0}header a{color:white;text-decoration:none;font-size:.94rem}header b{font-size:1rem}h1{font-size:clamp(26px,3.3vw,43px);letter-spacing:-.055em;line-height:1.3}h2{font-size:clamp(22px,2.45vw,32px);letter-spacing:-.045em;line-height:1.42}h3{font-size:20px;letter-spacing:-.03em}main>div.lead{margin:32px 0 20px}.lead p{color:#516571;margin-top:8px}.eyebrow,small,.counter{color:#0b6c69;font-size:.82rem;font-weight:700;letter-spacing:.035em}nav{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:18px 0}nav a,button{font:inherit;font-size:14px;font-weight:650;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 5px;border:1px solid #c6d4dc;border-radius:9px;text-decoration:none;background:#fff;color:#294457}nav a[aria-current],button[aria-pressed=true]{color:white;background:#125561;border-color:#125561}nav a:hover, button:hover{border-color:#087971}button:focus-visible,a:focus-visible{outline:3px solid #df9100;outline-offset:3px}article{background:white;border:1px solid #dbe3ea;border-radius:16px;padding:clamp(17px,2.3vw,30px);margin-bottom:18px}.casehead{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:15px;border-bottom:1px solid #e0e7ec;margin-bottom:20px}.casehead div{font-size:.88rem;color:#415c70}.layout{display:grid;grid-template-columns:1fr 1.18fr;gap:30px}.desc{margin:11px 0 17px}.choices{display:flex;gap:6px}.choices button{flex:1}.result{padding:16px 18px;border-left:4px solid #188478;background:#edf7f5;color:#184946;border-radius:3px 10px 10px 3px;margin:10px 0}.result p{font-size:15px;margin-top:4px}.bound{font-size:14px;color:#536576;padding:5px 0}.screen{display:block;background:#f1f4f7;border:1px solid #dce2e8;border-radius:9px;overflow:hidden}.screen img{width:100%;display:block;object-fit:contain;max-height:355px}figcaption{font-size:14px;color:#385465;margin-top:10px}figcaption b{display:block;color:#0b6c69;font-size:13px}.links{display:flex;gap:10px 20px;flex-wrap:wrap;align-items:center;border-top:1px solid #e0e7ec;margin-top:20px;padding-top:16px;font-weight:600;font-size:14px}.links code{margin-left:auto;font-size:13px;color:#516571}.controls{display:flex;align-items:center;gap:12px}.controls button{padding:8px 14px}.controls button:last-child{margin-left:auto}footer{color:#516571;font-size:14px;padding:20px 0 38px}dialog{padding:12px;border:0;max-width:96vw;max-height:96vh;border-radius:12px}dialog::backdrop{background:rgba(9,27,39,.8)}dialog button{position:sticky;top:0;margin-left:auto;padding:6px 15px}dialog img{display:block;max-height:82vh;max-width:90vw}
+@media(max-width:940px){.layout{grid-template-columns:1fr;gap:18px}nav{grid-template-columns:repeat(3,1fr)}.screen img{max-height:450px}.casehead{align-items:start;flex-direction:column;gap:2px}nav a{font-size:.84rem}}
+@media(max-width:485px){nav{grid-template-columns:repeat(2,1fr)}.links code{margin-left:0}main>div.lead{margin-top:21px}.controls button{padding:8px}.controls{gap:6px}body{font-size:15px}header a{font-size:.8rem}.choices button{font-size:13px}.casehead{margin-bottom:14px}.result{padding:12px}.links{gap:8px 13px}}
+@media print{header,nav,.controls,.choices,dialog{display:none}article[hidden],.result[hidden]{display:block}article{break-inside:avoid}.casehead,.links{margin:5px 0;padding:6px 0}.layout{grid-template-columns:1fr 1fr;gap:16px}.result,.result p,.desc,figcaption{font-size:12px}main>div.lead{margin:12px 0}.screen img{max-height:260px}h1,h2,h3{font-size:18px}}
+</style></head><body>
+<header><div><b>현상일　/　Network Automation</b><a href="./portfolio.html">포트폴리오 ↗</a></div></header>
+<main><div class="lead"><h1>어디까지 자동으로 판단할 수 있을까?</h1><p>현장에서 반복한 점검을 여섯 가지 사례로 정리했습니다. 조건을 바꿔 판정이 달라지는 이유를 확인해 보세요.</p></div>
+<nav aria-label="대표 프로젝트">
+<a href="#awqm">01　AWQM</a>
+<a href="#hpe">02　Comware</a>
+<a href="#policy">03　Policy Mapper</a>
+<a href="#switch">04　2930F</a>
+<a href="#client">05　Client Tracker</a>
+<a href="#cluster">06　Cluster Health</a>
+</nav>
+<article id="awqm">
+<div class="casehead"><strong>Aruba Wireless Quality Monitor</strong><div>무선 품질　/　12개 판정 사례 일치</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">AP가 켜져 있는데 단말이 급감했다면?</h2><p class="desc">직전 유효 표본 5개의 중앙값과 현재 단말 수를 비교합니다. 수집에 실패한 시점은 0대로 세지 않습니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">단말 10대 → 2대</button><button type="button">수집 응답 없음</button></div>
+<div aria-live="polite">
+<div class="result"><h3>급감 관찰 시작</h3><p>기준 10대에서 80%가 줄었습니다. 이후 표본에서 감소가 지속되는지 추적합니다.</p></div>
+<div class="result"><h3>판단 보류</h3><p>단말 수를 알 수 없습니다. 먼저 수집 경로와 관측 시각을 확인합니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　AP 상태와 실제 단말의 인증·통신 결과를 대조해야 원인을 좁힐 수 있습니다.</p></div>
+<figure><a class="screen" href="./assets/cases/awqm.png" aria-label="AWQM 화면 확대"><img src="./assets/cases/awqm.png" loading="lazy" alt="AWQM 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>단말이 10대에서 2대로 감소한 시험 사건을 불러왔습니다. 실제 서비스 영향은 미확인으로 남았습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/Aruba-Wireless-Quality-Monitor/blob/9c85406f9887866e8d4d8ba47a67f5d788e3ea5a/tests/test_hang_detection.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/Aruba-Wireless-Quality-Monitor">GitHub ↗</a><a href="https://github.com/sebia1993/Aruba-Wireless-Quality-Monitor/blob/9c85406f9887866e8d4d8ba47a67f5d788e3ea5a/docs/demo/AWQM_AP_Hang_Demo_30s.mp4">30초 영상 ↗</a><code>9c85406f98</code></div>
+</article>
+<article id="hpe">
+<div class="casehead"><strong>HPE Comware Change Validator</strong><div>백본 변경　/　12개 판정 사례 일치</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">절체 작업 후 어떤 변화부터 확인할까?</h2><p class="desc">같은 장비의 작업 전후 상태를 비교합니다. 계획한 장비 단절과 다른 장비의 예상 밖 변화를 따로 표시합니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">계획된 전원 차단</button><button type="button">계획 밖 인접 손실</button></div>
+<div aria-live="polite">
+<div class="result"><h3>계획된 단절</h3><p>예정된 접속 실패를 표시하고 중복된 명령별 경고를 묶습니다. 위험도는 유지합니다.</p></div>
+<div class="result"><h3>추가 조사</h3><p>작업 범위에 없던 피어의 OSPF 인접 관계가 사라졌다면 양쪽 인터페이스와 경로를 확인합니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　관리 접속이 돌아온 뒤에도 실제 서비스 경로를 확인합니다.</p></div>
+<figure><a class="screen" href="./assets/cases/hpe.png" aria-label="Comware 화면 확대"><img src="./assets/cases/hpe.png" loading="lazy" alt="Comware 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>가상 장비 2대의 38개 항목을 비교했습니다. 24개 유지, 계획 일치 2개, 추가 확인 12개로 나뉘었습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/hpe-comware-change-validator/blob/373f5fe65244843217004bf5adbf53bbd45c89cb/tests/test_diff_engine.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/hpe-comware-change-validator">GitHub ↗</a><a href="./projects/network-demos/comware/">모의 실행 →</a><code>373f5fe652</code></div>
+</article>
+<article id="policy">
+<div class="casehead"><strong>Aruba Wireless Policy Mapper</strong><div>접근 정책　/　12개 판정 사례 일치</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">뒤에 허용 규칙이 있으면 통과할까?</h2><p class="desc">SSID에서 AAA 프로필, 기본 Role, ACL, Alias까지 추적합니다. 먼저 적용될 수 있는 규칙의 조건부터 확인합니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">첫 규칙의 주소 누락</button><button type="button">첫 규칙이 일치</button></div>
+<div aria-live="polite">
+<div class="result"><h3>판단 보류</h3><p>첫 차단 규칙이 적용될 수 있습니다. 목적지 Alias의 상세 정보가 없어 뒤의 허용 규칙으로 건너뛸 수 없습니다.</p></div>
+<div class="result"><h3>설정상 차단</h3><p>동일한 출발지와 목적지가 첫 차단 규칙에 일치하면 뒤의 허용 규칙은 적용되지 않습니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　실제 단말에 부여된 동적 Role과 통신 경로를 별도로 확인합니다.</p></div>
+<figure><a class="screen" href="./assets/cases/policy.png" aria-label="Policy Mapper 화면 확대"><img src="./assets/cases/policy.png" loading="lazy" alt="Policy Mapper 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>합성 SSID 1개, Role 1개, ACL 규칙 3개, Alias 1개의 관계를 확인했습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/aruba-wireless-policy-mapper/blob/f24ec3432e305210faed1f5a2d8bb21d09208f08/tests/test_acl_evaluator.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/aruba-wireless-policy-mapper">GitHub ↗</a><a href="./projects/network-demos/policy/">모의 실행 →</a><code>f24ec3432e</code></div>
+</article>
+<article id="switch">
+<div class="casehead"><strong>Aruba 2930F Config Backup</strong><div>스위치 운영　/　5개 측정 조합</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">여러 번 실행한 Ping 결과를 어떻게 구분할까?</h2><p class="desc">Ping 결과를 내보낼 때 작업 ID와 선택한 항목을 함께 확인합니다. 같은 대상도 측정 시점에 따라 결과가 달라집니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">페이지 경계의 두 행</button><button type="button">선택 결과 누락</button></div>
+<div aria-live="polite">
+<div class="result"><h3>선택한 행과 ID 유지</h3><p>목록의 512번째와 513번째 행을 함께 선택합니다. 두 행이 저장되고 요약 시트 B1의 ID가 원래 작업과 같은지 확인합니다.</p></div>
+<div class="result"><h3>파일 생성 중단</h3><p>선택한 결과가 빠지거나 반복되면 내보내기를 멈춥니다. 목록을 다시 조회하고 대상을 확인합니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　ICMP 응답만으로 업무 서비스의 정상 동작을 확정할 수 없습니다.</p></div>
+<figure><a class="screen" href="./assets/cases/switch.png" aria-label="2930F 화면 확대"><img src="./assets/cases/switch.png" loading="lazy" alt="2930F 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>Linux 모의 시험에서 가상 스위치 2대의 5개 조합과 선택 재측정, 엑셀 출력을 확인했습니다. Windows 파일 잠금은 시험에서 제외했습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/aruba-2930f-config-backup/blob/c3724cf4287c502dd60f238803a69eddd76bc1a8/local-web/tests/test_ping_files_path.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/aruba-2930f-config-backup">GitHub ↗</a><code>c3724cf428</code></div>
+</article>
+<article id="client">
+<div class="casehead"><strong>Aruba Client Live Tracker</strong><div>단말 추적　/　50개 표본 저장</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">창이 닫힌 시험도 성공으로 볼 수 있을까?</h2><p class="desc">접속 AP와 무선 품질의 변화를 시간순으로 기록합니다. 장시간 시험에서 관찰이 끝난 이유도 결과와 함께 확인합니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">시험 도중 창 닫기</button><button type="button">목표 시간 도달</button></div>
+<div aria-live="polite">
+<div class="result"><h3>중단으로 기록</h3><p>목표 시간 전에 종료한 합성 시험은 중단으로 남깁니다. 창이 정상적으로 닫혀도 시험은 완료되지 않았습니다.</p></div>
+<div class="result"><h3>수집 상태 확인</h3><p>시간이 지나도 수집이 멈췄다면 통과할 수 없습니다. 세션별 표본과 마지막 수집 시각을 확인합니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　모의 세션의 종료 시험과 실제 단말의 로밍 품질은 별도 평가합니다.</p></div>
+<figure><a class="screen" href="./assets/cases/client.png" aria-label="Client Tracker 화면 확대"><img src="./assets/cases/client.png" loading="lazy" alt="Client Tracker 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>합성 단말 10대에서 각각 5개 표본을 수집했습니다. 50건 저장과 프로그램 종료를 확인했습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/aruba-client-live-tracker-/blob/06d0694ca5cbbebfd640db74d0ecc71d18094262/tests/test_soak_run.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/aruba-client-live-tracker-">GitHub ↗</a><code>06d0694ca5</code></div>
+</article>
+<article id="cluster">
+<div class="casehead"><strong>Aruba Cluster Health Dashboard</strong><div>클러스터 관제　/　컨트롤러 4대</div></div>
+<div class="layout">
+<div><h2 tabindex="-1">수집에 실패하면 기존 장애를 닫아도 될까?</h2><p class="desc">컨트롤러 응답과 단말 분포를 반복 관찰합니다. 장애 확인, 기준선 변경 승인, 복구 판정을 구분합니다.</p>
+<div class="choices" role="group" aria-label="조건 선택"><button type="button">수집 실패</button><button type="button">경고 확인 처리</button></div>
+<div aria-live="polite">
+<div class="result"><h3>기존 사건 유지</h3><p>상태를 알 수 없는 동안 기존 사건을 닫지 않습니다. 연결과 수집 상태부터 확인합니다.</p></div>
+<div class="result"><h3>확인과 복구 분리</h3><p>운영자가 경고를 확인해도 관측한 상태가 그대로라면 다음 유효한 표본에서 다시 판단합니다.</p></div>
+</div>
+<p class="bound"><b>현장 확인</b>　일시적인 관측 실패와 실제 컨트롤러 장애를 구분합니다.</p></div>
+<figure><a class="screen" href="./assets/cases/cluster.png" aria-label="Cluster Health 화면 확대"><img src="./assets/cases/cluster.png" loading="lazy" alt="Cluster Health 합성 실행 화면"></a><figcaption><b>실행 화면 · 눌러서 확대</b>컨트롤러 4대가 모두 응답하는 상황에서도 단말 쏠림이 이어지자 주의가 표시됐습니다. 정상 표본 2회 뒤 복구됐습니다.</figcaption></figure>
+</div>
+<div class="links"><a href="https://github.com/sebia1993/aruba-cluster-health-dashboard/blob/093da81d55b2c8bc1e260177c55aaa3bb74b2530/portfolio_demo/test_demo.py">검증 코드 ↗</a><a href="https://github.com/sebia1993/aruba-cluster-health-dashboard">GitHub ↗</a><a href="./projects/network-demos/cluster/">모의 실행 →</a><code>093da81d55</code></div>
+</article>
+<div class="controls" hidden><button type="button" id="back">← 이전</button><output class="counter" aria-label="현재 사례"></output><button type="button" id="forward">다음 사례 →</button></div></main>
+<footer>화면은 가상 장비와 합성 입력을 사용한 실행 예시입니다. 조건 버튼은 사전에 확인한 사례를 비교하며 장비에 접속하지 않습니다. 첫 세 프로젝트는 각각 12개 합성 입력으로 판정 모듈을 검증했습니다. 운영 환경의 정확도나 절감 시간은 별도 측정이 필요합니다.</footer>
+<dialog aria-label="화면 확대"><form method="dialog"><button>닫기 ×</button></form><img alt=""></dialog>
+<script>
+const cards=[...document.querySelectorAll('article')], nav=[...document.querySelectorAll('nav a')];
+const dialog=document.querySelector('dialog'), preview=dialog.querySelector('img');
+let current=0;
+function move(){
+  current=Math.max(0,cards.findIndex(c=>'#'+c.id===location.hash));
+  cards.forEach((card,i)=>{
+    card.hidden=i!==current;
+    if(i===current) nav[i].setAttribute('aria-current','page'); else nav[i].removeAttribute('aria-current');
+  });
+  document.querySelector('output').textContent=(current+1)+' / '+cards.length;
+}
+cards.forEach(card=>{
+  const choices=[...card.querySelectorAll('.choices button')];
+  const results=card.querySelectorAll('.result');
+  const change=n=>choices.forEach((b,j)=>{b.setAttribute('aria-pressed',String(n===j));results[j].hidden=n!==j;});
+  choices.forEach((button,i)=>button.onclick=()=>change(i));
+  change(0);
+  card.querySelector('.screen').onclick=e=>{
+    if(!dialog.showModal)return;
+    e.preventDefault();
+    preview.src=e.currentTarget.href;
+    preview.alt=e.currentTarget.querySelector('img').alt;
+    dialog.showModal();
+  };
+});
+function go(i){
+  const card=cards[(i+cards.length)%cards.length];
+  history.pushState(null,'','#'+card.id);
+  move();
+  card.querySelector('h2').focus({preventScroll:true});
+  document.querySelector('nav').scrollIntoView({block:'nearest'});
+}
+nav.forEach((link,i)=>link.onclick=e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;e.preventDefault();go(i);});
+document.querySelector('.controls').hidden=false;
+document.getElementById('back').onclick=()=>go(current-1);
+document.getElementById('forward').onclick=()=>go(current+1);
+window.addEventListener('hashchange',move);
+window.addEventListener('popstate',move);
+move();
+</script></body></html>
